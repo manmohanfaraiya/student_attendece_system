@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Teacher Dashboard</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logout {
+            color: red;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h2>Teacher Dashboard</h2>
+        <p>Welcome, {{ session.name }} | <a href="{{ url_for('auth.logout') }}" class="logout">Logout</a></p>
+    </div>
+
+    <p>Attendance Records:</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Date & Time</th>
+                <th>Status</th>
+                <th>Location (Lat, Lon)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in attendances %}
+            <tr>
+                <td>{{ row.name }}</td>
+                <td>{{ row.date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td>{{ row.status }}</td>
+                <td>{{ row.latitude }}, {{ row.longitude }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">No attendance records found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+
+</html>

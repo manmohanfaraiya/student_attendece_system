@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Student Dashboard</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logout {
+            color: red;
+            text-decoration: none;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Welcome, {{ student.name }}</h2>
+            <a href="{{ url_for('auth.logout') }}" class="logout">Logout</a>
+        </div>
+
+        <div class="card">
+            <h3>Mark Attendance</h3>
+            <p>Your current location will be used to mark attendance.</p>
+            <form method="POST" action="/mark_attendance">
+                <input type="hidden" name="latitude" id="lat">
+                <input type="hidden" name="longitude" id="lon">
+                <button type="submit" class="btn" id="markBtn" disabled>Getting Location...</button>
+            </form>
+            <p id="locationStatus" style="font-size: 0.9em; color: grey;">Waiting for location...</p>
+        </div>
+
+        <div class="card">
+            <h3>Attendance History</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                        <th>Location</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in attendances %}
+                    <tr>
+                        <td>{{ row.date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td>{{ row.status }}</td>
+                        <td>{{ row.latitude }}, {{ row.longitude }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3">No records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const mkBtn = document.getElementById("markBtn");
+        const locStatus = document.getElementById("locationStatus");
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function (position) {
+                document.getElementById("lat").value = position.coords.latitude;
+                document.getElementById("lon").value = position.coords.longitude;
+                mkBtn.disabled = false;
+                mkBtn.innerText = "Mark Attendance";
+                locStatus.innerText = "Location acquired: " + position.coords.latitude.toFixed(4) + ", " + position.coords.longitude.toFixed(4);
+            }, function (error) {
+                locStatus.innerText = "Error getting location: " + error.message;
+                mkBtn.innerText = "Location Error";
+            });
+        } else {
+            locStatus.innerText = "Geolocation is not supported by this browser.";
+        }
+    </script>
+</body>
+
+</html>
